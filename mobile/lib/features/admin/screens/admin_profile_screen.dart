@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/navigation/app_router.dart';
 import '../../auth/providers/auth_provider.dart';
+import '../../profile/screens/local_storage_screen.dart';
 
 class AdminProfileScreen extends StatelessWidget {
   const AdminProfileScreen({super.key});
@@ -105,6 +106,26 @@ class AdminProfileScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 24),
+            Container(
+              margin: const EdgeInsets.symmetric(horizontal: 20),
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: ListTile(
+                leading: const Icon(Icons.storage_outlined, color: AppColors.accent),
+                title: const Text(
+                  'Stockage local (SQLite)',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                ),
+                subtitle: const Text('Données enregistrées sur le téléphone'),
+                trailing: const Icon(Icons.chevron_right, color: AppColors.textSecondary),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const LocalStorageScreen()),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
             Container(
               margin: const EdgeInsets.symmetric(horizontal: 20),
               decoration: BoxDecoration(

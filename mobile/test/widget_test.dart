@@ -13,5 +13,8 @@ void main() {
 
     expect(find.text(AppConstants.appName), findsOneWidget);
     expect(find.byType(MaterialApp), findsOneWidget);
+
+    // Laisse se terminer le délai du splash (1,2 s) avant la fin du test.
+    await tester.pump(const Duration(seconds: 2));
   });
 }

@@ -5,6 +5,7 @@ import '../../../core/navigation/app_router.dart';
 import '../../../models/user.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../providers/owner_provider.dart';
+import '../../profile/screens/local_storage_screen.dart';
 import 'owner_restaurant_profile_screen.dart';
 
 class OwnerProfileScreen extends StatelessWidget {
@@ -104,6 +105,15 @@ class OwnerProfileScreen extends StatelessWidget {
             ]),
             const SizedBox(height: 8),
             _buildMenuSection(context, [
+              _buildMenuItem(
+                context,
+                Icons.storage_outlined,
+                'Stockage local (SQLite)',
+                'Données enregistrées sur le téléphone',
+                () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const LocalStorageScreen()),
+                ),
+              ),
               _buildMenuItem(
                 context,
                 Icons.settings_outlined,

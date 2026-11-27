@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import '../../../core/database/database_helper.dart';
 import '../../../models/user.dart';
 import '../../../services/interfaces/auth_service.dart';
 
@@ -87,6 +88,13 @@ class AuthProvider with ChangeNotifier {
 
   Future<void> logout() async {
     await _authService.logout();
+    try {
+      // Les données locales (cache, favoris...) appartiennent à l'utilisateur
+      // qui se déconnecte : on les efface pour le compte suivant.
+      await DatabaseHelper.instance.clearAllData();
+    } catch (e) {
+      debugPrint('Nettoyage SQLite impossible : $e');
+    }
     _currentUser = null;
     notifyListeners();
   }

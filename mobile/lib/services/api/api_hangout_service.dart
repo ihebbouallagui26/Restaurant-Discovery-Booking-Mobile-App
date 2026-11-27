@@ -1,16 +1,32 @@
 import '../../core/api/api_client.dart';
+import '../../core/database/offline_cache.dart';
+import '../../features/hangout/data/hangout_local_dao.dart';
 import '../../models/hangout.dart';
 import '../interfaces/hangout_service.dart';
 
 class ApiHangOutService implements HangOutService {
+  ApiHangOutService({HangOutLocalDao? local}) : _local = local ?? HangOutLocalDao();
+
+  /// Cache SQLite de la gestion Hang Out (table `hangouts_cache`).
+  final HangOutLocalDao _local;
+
+  /// Enregistre la sortie renvoyée par le serveur puis la convertit.
+  Future<HangOut> _saveAndParse(dynamic data) async {
+    final hangout = HangOut.fromJson(data);
+    await updateCacheSafely(() => _local.saveOne(data));
+    return hangout;
+  }
+
   @override
-  Future<List<HangOut>> getAllHangOuts() async {
-    final response = await ApiClient.get('/hangouts');
-    final data = ApiClient.handleResponse(response);
-
-    if (data == null) return [];
-
-    return (data as List).map((json) => HangOut.fromJson(json)).toList();
+  Future<List<HangOut>> getAllHangOuts() {
+    return networkFirst(
+      remote: () async => ApiClient.handleResponse(await ApiClient.get('/hangouts')),
+      save: (json) => _local.saveList(json),
+      load: () => _local.loadList(orderBy: 'planned_date ASC'),
+      parse: (data) => data == null
+          ? <HangOut>[]
+          : (data as List).map((json) => HangOut.fromJson(json)).toList(),
+    );
   }
 
   @override
@@ -35,13 +51,13 @@ class ApiHangOutService implements HangOutService {
 
     final response = await ApiClient.post('/hangouts', body);
     final data = ApiClient.handleResponse(response);
-    return HangOut.fromJson(data);
+    return _saveAndParse(data);
   }
 
   @override
   Future<HangOut> requestToJoin(String hangoutId) async {
     final response = await ApiClient.post('/hangouts/$hangoutId/join', {});
-    return HangOut.fromJson(ApiClient.handleResponse(response));
+    return _saveAndParse(ApiClient.handleResponse(response));
   }
 
   @override
@@ -70,7 +86,7 @@ class ApiHangOutService implements HangOutService {
       '/hangouts/$hangoutId/restaurant-coordinates',
       body,
     );
-    return HangOut.fromJson(ApiClient.handleResponse(response));
+    return _saveAndParse(ApiClient.handleResponse(response));
   }
 
   /// Update meeting point details for a hangout
@@ -89,6 +105,6 @@ class ApiHangOutService implements HangOutService {
       '/hangouts/$hangoutId/meeting-point',
       body,
     );
-    return HangOut.fromJson(ApiClient.handleResponse(response));
+    return _saveAndParse(ApiClient.handleResponse(response));
   }
 }

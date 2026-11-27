@@ -107,15 +107,24 @@ class ApiClient {
     }
 
     if (response.statusCode == 401 || response.statusCode == 403) {
-      throw UnauthorizedException(message);
+      throw UnauthorizedException(message, statusCode: response.statusCode);
     }
-    throw ApiException(message);
+    throw ApiException(message, statusCode: response.statusCode);
   }
 }
 
 class ApiException implements Exception {
   final String message;
-  ApiException(this.message);
+
+  /// Code HTTP renvoyé par le serveur, ou null si le serveur n'a pas pu être
+  /// joint (pas de réseau, timeout...).
+  final int? statusCode;
+
+  ApiException(this.message, {this.statusCode});
+
+  /// Vrai quand l'erreur vient du réseau ou d'une panne serveur (5xx) : dans
+  /// ce cas on peut afficher les données enregistrées dans SQLite.
+  bool get isConnectivityError => statusCode == null || statusCode! >= 500;
 
   @override
   String toString() => message;
@@ -124,5 +133,5 @@ class ApiException implements Exception {
 /// Thrown on 401/403 — the caller should treat the session as invalid
 /// (clear it and route back to login) rather than showing a generic error.
 class UnauthorizedException extends ApiException {
-  UnauthorizedException(super.message);
+  UnauthorizedException(super.message, {super.statusCode});
 }

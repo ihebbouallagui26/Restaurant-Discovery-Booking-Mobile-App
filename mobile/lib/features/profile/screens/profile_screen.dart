@@ -8,6 +8,7 @@ import '../../hangout/providers/hangout_provider.dart';
 import '../../hangout/screens/my_hangouts_screen.dart';
 import '../../loyalty/screens/loyalty_screen.dart';
 import '../../reservations/screens/reservations_screen.dart';
+import 'local_storage_screen.dart';
 import 'notifications_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
@@ -147,6 +148,15 @@ class ProfileScreen extends StatelessWidget {
             ]),
             const SizedBox(height: 8),
             _buildMenuSection(context, [
+              _buildMenuItem(
+                context,
+                Icons.storage_outlined,
+                'Stockage local (SQLite)',
+                'Données enregistrées sur le téléphone',
+                () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const LocalStorageScreen()),
+                ),
+              ),
               _buildMenuItem(
                 context,
                 Icons.settings_outlined,

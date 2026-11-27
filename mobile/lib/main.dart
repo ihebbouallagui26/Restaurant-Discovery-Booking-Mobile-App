@@ -3,6 +3,8 @@ import 'package:provider/provider.dart';
 import 'core/theme/app_theme.dart';
 import 'core/navigation/app_router.dart';
 import 'core/api/api_client.dart';
+import 'core/database/database_helper.dart';
+import 'widgets/offline_banner.dart';
 import 'services/api/api_auth_service.dart';
 import 'services/api/api_restaurant_service.dart';
 import 'services/api/api_review_service.dart';
@@ -45,6 +47,13 @@ import 'services/api/api_admin_service.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await ApiClient.init();
+  try {
+    // Ouvre (et crée si besoin) la base SQLite locale commune.
+    await DatabaseHelper.instance.database;
+  } catch (e) {
+    // L'app reste utilisable en ligne même si le stockage local échoue.
+    debugPrint('SQLite locale indisponible : $e');
+  }
   runApp(const HangOutApp());
 }
 
@@ -134,6 +143,8 @@ class HangOutApp extends StatelessWidget {
         theme: AppTheme.lightTheme,
         initialRoute: AppRouter.splash,
         onGenerateRoute: AppRouter.onGenerateRoute,
+        // Bandeau "Hors-ligne" commun à toutes les gestions (données SQLite).
+        builder: (context, child) => OfflineBanner(child: child ?? const SizedBox.shrink()),
       ),
     );
   }
