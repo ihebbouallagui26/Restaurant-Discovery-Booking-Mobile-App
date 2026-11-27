@@ -115,7 +115,7 @@ cp .env.example .env
 2. Update the MongoDB URI in `.env`:
 
 ```properties
-MONGODB_URI=mongodb+srv://<username>:<password>@cluster0.yxenbsq.mongodb.net/?appName=Cluster0
+MONGODB_URI=mongodb+srv://<username>:<password>@<cluster>.mongodb.net/hangout_db
 ```
 
 **IMPORTANT:** Replace `<username>` and `<password>` with your actual MongoDB credentials.
